@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #171a20; /* Anthrazit */
+  --color-paper: #f5f5f3; /* Off-White */
+  --color-muted: #4e535c; /* Fließtext auf Hell */
+  --color-muted-dark: #c9ccd1; /* Fließtext auf Dunkel */
+  --color-accent: #2f5bd3; /* Links, Fokus, Hervorhebungen (auf Hell) */
+  --color-accent-light: #9db4f5; /* Akzent auf Dunkel (Kontrast ≥ 4.5:1) */
+  --color-line: #dcddd8;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    --focus: var(--color-accent);
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 4rem;
+  }
+
+  /* Sanfter Scroll-Snap ab md (auf Mobil deaktiviert) */
+  @media (min-width: 768px) {
+    html.snap {
+      scroll-snap-type: y proximity;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .theme-dark {
+    --focus: var(--color-accent-light);
+  }
+  .theme-light {
+    --focus: var(--color-accent);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+}
+
+@layer components {
+  /* Einblendung beim Scrollen. Nur aktiv mit JS und ohne Reduced Motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html.js .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 600ms var(--ease-calm),
+        transform 600ms var(--ease-calm);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    html.js .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* FAQ-Accordion ohne JS */
+  .faq summary {
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq .faq-icon::before,
+  .faq .faq-icon::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: transform 300ms var(--ease-calm);
+  }
+  .faq .faq-icon::after {
+    transform: rotate(90deg);
+  }
+  .faq details[open] .faq-icon::after {
+    transform: rotate(0deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq .faq-icon::before,
+    .faq .faq-icon::after {
+      transition: none;
+    }
+  }
+
+  /* Formular-Selects: eigener Pfeil */
+  .select-arrow {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23C9CCD1' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+}
